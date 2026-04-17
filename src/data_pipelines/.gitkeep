@@ -1,0 +1,9 @@
+# src/data_pipelines/
+
+Market-data ingestion, feature engineering, and stream processing.
+
+- Kafka / Event Hubs consumers
+- Tick-level normalization and resampling
+- Feature materialization (batch + streaming)
+- DVC / Delta Lake versioning
+- Great Expectations data contracts

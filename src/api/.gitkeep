@@ -1,0 +1,8 @@
+# src/api/
+
+Public HTTP/WebSocket gateway.
+
+- FastAPI routers (`/v1/trade`, `/v1/signals`, `/v1/agents`)
+- Authentication middleware (Azure AD / JWT)
+- Rate-limiting, request tracing, OpenTelemetry spans
+- Schema contracts (Pydantic v2)
