@@ -1,0 +1,18 @@
+# =============================================================================
+# Development / CI tooling — lightweight subset for lint, type-check, test.
+# Prod deps live in requirements.txt (GPU-heavy ML/quant stack).
+# =============================================================================
+
+pytest==8.3.3
+pytest-asyncio==0.24.0
+pytest-cov==5.0.0
+pytest-mock==3.14.0
+pytest-xdist==3.6.1
+hypothesis==6.112.1
+
+ruff==0.6.8
+black==24.8.0
+mypy==1.11.2
+pre-commit==3.8.0
+
+pydantic==2.9.2
