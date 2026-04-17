@@ -138,7 +138,7 @@ pytest-cov==5.0.0
 pytest-mock==3.14.0
 pytest-xdist==3.6.1
 hypothesis==6.112.1
-ruff==0.6.8
+ruff==0.15.11
 black==24.8.0
 mypy==1.11.2
 pre-commit==3.8.0
