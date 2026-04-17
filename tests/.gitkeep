@@ -1,0 +1,8 @@
+# tests/
+
+Mirror of `src/` layout — unit, integration, and end-to-end suites.
+
+- `tests/unit/`          — pure-function, no I/O
+- `tests/integration/`   — DB, cache, broker round-trips
+- `tests/e2e/`           — full topology via docker-compose
+- Shared fixtures in `tests/conftest.py`

@@ -1,0 +1,144 @@
+# =============================================================================
+# Algorithmic Infrastructure Portfolio — Local Dev Orchestration
+# -----------------------------------------------------------------------------
+# Microservices topology:
+#   fastapi-backend  → public REST/WebSocket gateway
+#   ml-worker        → GPU-enabled inference / training worker
+#   postgres-db      → transactional store (orders, positions, metadata)
+#   redis-cache      → hot feature cache + pub/sub message bus
+#
+# Usage:
+#   docker compose up --build
+#   docker compose logs -f ml-worker
+# =============================================================================
+
+name: algo-infra-portfolio
+
+x-common-env: &common-env
+  ENVIRONMENT: development
+  LOG_LEVEL: INFO
+  TZ: UTC
+
+networks:
+  algo-net:
+    name: algo-net
+    driver: bridge
+
+volumes:
+  postgres-data:
+    name: algo-postgres-data
+  redis-data:
+    name: algo-redis-data
+
+services:
+
+  # ---------------------------------------------------------------------------
+  # Public API Gateway — FastAPI + Uvicorn
+  # ---------------------------------------------------------------------------
+  fastapi-backend:
+    container_name: algo-fastapi-backend
+    build:
+      context: ./src
+      dockerfile: api/Dockerfile
+    image: algo-infra/fastapi-backend:latest
+    restart: unless-stopped
+    environment:
+      <<: *common-env
+      SERVICE_NAME: fastapi-backend
+      POSTGRES_DSN: postgresql+asyncpg://algo:algo@postgres-db:5432/algo
+      REDIS_URL: redis://redis-cache:6379/0
+      ML_WORKER_URL: http://ml-worker:8080
+    ports:
+      - "8000:8000"
+    depends_on:
+      postgres-db:
+        condition: service_healthy
+      redis-cache:
+        condition: service_healthy
+    networks:
+      - algo-net
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000/health"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 20s
+
+  # ---------------------------------------------------------------------------
+  # ML Worker — inference + batch training
+  # ---------------------------------------------------------------------------
+  ml-worker:
+    container_name: algo-ml-worker
+    build:
+      context: ./src
+      dockerfile: core_ml/Dockerfile
+    image: algo-infra/ml-worker:latest
+    restart: unless-stopped
+    environment:
+      <<: *common-env
+      SERVICE_NAME: ml-worker
+      POSTGRES_DSN: postgresql+asyncpg://algo:algo@postgres-db:5432/algo
+      REDIS_URL: redis://redis-cache:6379/1
+      MODEL_REGISTRY_URI: /var/models
+      TORCH_DEVICE: cuda
+    expose:
+      - "8080"
+    depends_on:
+      postgres-db:
+        condition: service_healthy
+      redis-cache:
+        condition: service_healthy
+    networks:
+      - algo-net
+    # GPU passthrough — enable for CUDA workloads
+    # deploy:
+    #   resources:
+    #     reservations:
+    #       devices:
+    #         - driver: nvidia
+    #           count: all
+    #           capabilities: [gpu]
+
+  # ---------------------------------------------------------------------------
+  # Relational store — Postgres 16
+  # ---------------------------------------------------------------------------
+  postgres-db:
+    container_name: algo-postgres-db
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: algo
+      POSTGRES_PASSWORD: algo
+      POSTGRES_DB: algo
+      PGDATA: /var/lib/postgresql/data/pgdata
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    networks:
+      - algo-net
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U algo -d algo"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # ---------------------------------------------------------------------------
+  # In-memory cache / pub-sub — Redis 7
+  # ---------------------------------------------------------------------------
+  redis-cache:
+    container_name: algo-redis-cache
+    image: redis:7-alpine
+    restart: unless-stopped
+    command: ["redis-server", "--appendonly", "yes", "--maxmemory-policy", "allkeys-lru"]
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis-data:/data
+    networks:
+      - algo-net
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 3s
+      retries: 5

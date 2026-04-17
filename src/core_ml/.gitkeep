@@ -1,0 +1,9 @@
+# src/core_ml/
+
+Model training, inference, and registry integration.
+
+- PyTorch / LightGBM model definitions
+- Feature store adapters
+- Inference servers (batch + low-latency)
+- Agentic orchestration (LangGraph state machines)
+- MLflow experiment tracking hooks

@@ -1,0 +1,9 @@
+# infrastructure/azure/
+
+Infrastructure-as-Code for the Azure control plane.
+
+- Bicep / Terraform modules
+- AKS cluster definitions + node pools (GPU, system, spot)
+- Key Vault, Managed Identity, RBAC role assignments
+- Container Apps / Functions bindings
+- Azure Monitor + Log Analytics workspace wiring
