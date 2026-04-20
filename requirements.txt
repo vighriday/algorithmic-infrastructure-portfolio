@@ -40,7 +40,7 @@ bottleneck==1.4.0
 # -----------------------------------------------------------------------------
 ta-lib==0.4.32
 empyrical-reloaded==0.5.11
-pyfolio-reloaded==0.9.8
+pyfolio-reloaded==0.9.9
 arch==7.0.0
 yfinance==0.2.43
 
