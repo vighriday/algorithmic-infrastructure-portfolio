@@ -33,7 +33,7 @@ polars==1.6.0
 pyarrow==17.0.0
 scipy==1.14.1
 numba==0.60.0
-bottleneck==1.4.0
+bottleneck==1.6.0
 
 # -----------------------------------------------------------------------------
 # Quant / Time-Series / Market Data
