@@ -10,17 +10,17 @@
 # -----------------------------------------------------------------------------
 # Core Deep Learning — CUDA 12.1 builds
 # -----------------------------------------------------------------------------
-torch==2.3.1+cu121
-torchvision==0.18.1+cu121
-torchaudio==2.3.1+cu121
+torch==2.11.0
+torchvision==0.26.0
+torchaudio==2.11.0
 --extra-index-url https://download.pytorch.org/whl/cu121
 
 # -----------------------------------------------------------------------------
 # Classical ML / Gradient Boosting
 # -----------------------------------------------------------------------------
-scikit-learn==1.5.1
-lightgbm==4.5.0
-xgboost==2.1.1
+scikit-learn==1.8.0
+lightgbm==4.6.0
+xgboost==3.2.0
 catboost==1.2.7
 statsmodels==0.14.2
 
