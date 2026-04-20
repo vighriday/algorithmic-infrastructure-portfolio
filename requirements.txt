@@ -65,7 +65,7 @@ motor==3.6.0                # async MongoDB
 pymongo==4.9.1
 asyncpg==0.29.0             # async Postgres
 sqlalchemy[asyncio]==2.0.35
-alembic==1.13.3
+alembic==1.18.4
 redis[hiredis]==5.0.8
 aio-pika==9.4.3             # RabbitMQ
 aiokafka==0.11.0
